@@ -1,0 +1,129 @@
+
+<h2 class="sr-only">Tamil AI Content Writer Tool — generate marketing content in Tamil and English for local businesses</h2>
+
+<div style="padding: 1.5rem 0;">
+
+<div style="display: flex; align-items: center; gap: 12px; margin-bottom: 1.5rem;">
+  <div style="width: 40px; height: 40px; border-radius: 50%; background: #EEEDFE; display: flex; align-items: center; justify-content: center; font-size: 18px;">✍</div>
+  <div>
+    <h1 style="font-size: 20px; font-weight: 500; margin: 0; color: var(--color-text-primary);">Tamil AI Content Writer</h1>
+    <p style="font-size: 13px; color: var(--color-text-secondary); margin: 0;">உங்கள் வியாபாரத்திற்கு AI content உருவாக்குங்கள்</p>
+  </div>
+</div>
+
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 1rem;">
+  <div>
+    <label style="font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">Business Type / வியாபார வகை</label>
+    <select id="bizType" style="width: 100%;">
+      <option value="textile">Textile Shop / துணி கடை</option>
+      <option value="restaurant">Restaurant / உணவகம்</option>
+      <option value="jewellery">Jewellery / நகை கடை</option>
+      <option value="agriculture">Agriculture / விவசாயம்</option>
+      <option value="hospital">Hospital / மருத்துவமனை</option>
+      <option value="realestate">Real Estate / மனை வியாபாரம்</option>
+      <option value="general">General Shop / பொது கடை</option>
+    </select>
+  </div>
+  <div>
+    <label style="font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">Content Type / உள்ளடக்க வகை</label>
+    <select id="contentType" style="width: 100%;">
+      <option value="whatsapp">WhatsApp Message</option>
+      <option value="instagram">Instagram Caption</option>
+      <option value="facebook">Facebook Post</option>
+      <option value="offer">Offer / Discount Post</option>
+      <option value="product">Product Description</option>
+      <option value="festival">Festival Wishes</option>
+    </select>
+  </div>
+</div>
+
+<div style="margin-bottom: 1rem;">
+  <label style="font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">Language / மொழி</label>
+  <div style="display: flex; gap: 8px;">
+    <label style="display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer;">
+      <input type="radio" name="lang" value="tamil" checked> Tamil
+    </label>
+    <label style="display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer;">
+      <input type="radio" name="lang" value="english"> English
+    </label>
+    <label style="display: flex; align-items: center; gap: 6px; font-size: 14px; cursor: pointer;">
+      <input type="radio" name="lang" value="both"> Tamil + English
+    </label>
+  </div>
+</div>
+
+<div style="margin-bottom: 1rem;">
+  <label style="font-size: 13px; color: var(--color-text-secondary); display: block; margin-bottom: 6px;">Your Details / உங்கள் விவரம் (optional)</label>
+  <input type="text" id="details" placeholder="e.g. 50% sale on sarees, shop name Salem Silks, contact 9876543210" style="width: 100%;">
+</div>
+
+<button onclick="generateContent()" style="width: 100%; padding: 10px; font-size: 15px; font-weight: 500; background: #534AB7; color: white; border: none; border-radius: var(--border-radius-md); cursor: pointer;">
+  Generate Content / உருவாக்கு ↗
+</button>
+
+<div id="output" style="display: none; margin-top: 1.5rem;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+    <span style="font-size: 13px; font-weight: 500; color: var(--color-text-secondary);">Generated Content</span>
+    <button onclick="copyContent()" style="font-size: 12px; padding: 4px 10px;">Copy</button>
+  </div>
+  <div id="result" style="background: var(--color-background-secondary); border: 0.5px solid var(--color-border-tertiary); border-radius: var(--border-radius-md); padding: 1rem; font-size: 14px; line-height: 1.8; color: var(--color-text-primary); white-space: pre-wrap; min-height: 80px;"></div>
+  <div id="copyMsg" style="display:none; font-size: 12px; color: var(--color-text-success); margin-top: 6px;">Copied to clipboard!</div>
+</div>
+
+<div id="loading" style="display: none; margin-top: 1.5rem; text-align: center; color: var(--color-text-secondary); font-size: 14px;">
+  AI உருவாக்குகிறது... generating...
+</div>
+
+</div>
+
+<script>
+async function generateContent() {
+  const bizType = document.getElementById('bizType').value;
+  const contentType = document.getElementById('contentType').value;
+  const details = document.getElementById('details').value;
+  const lang = document.querySelector('input[name="lang"]:checked').value;
+
+  const bizLabels = {textile:'Textile/Saree shop',restaurant:'Restaurant',jewellery:'Jewellery shop',agriculture:'Agriculture/Farming business',hospital:'Hospital/Clinic',realestate:'Real Estate',general:'General shop'};
+  const contentLabels = {whatsapp:'WhatsApp marketing message',instagram:'Instagram caption with hashtags',facebook:'Facebook post',offer:'Special offer/discount announcement',product:'Product description',festival:'Festival wishes with business promotion'};
+  const langInstructions = {tamil:'Write ONLY in Tamil language (தமிழில் மட்டும் எழுதவும்)',english:'Write ONLY in English',both:'Write first in Tamil, then provide English translation below it'};
+
+  const prompt = `You are a Tamil business content writer. Create a ${contentLabels[contentType]} for a ${bizLabels[bizType]} in Salem, Tamil Nadu, India.
+${langInstructions[lang]}.
+${details ? `Business details: ${details}` : ''}
+Make it engaging, natural, and suitable for local Tamil audience.
+Keep it concise and ready to post directly.
+Add relevant emojis.
+Do not add any explanation — just the content ready to copy and use.`;
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('output').style.display = 'none';
+
+  try {
+    const response = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        messages: [{role: 'user', content: prompt}]
+      })
+    });
+    const data = await response.json();
+    const text = data.content?.map(b => b.text || '').join('') || 'Error generating content. Please try again.';
+    document.getElementById('result').textContent = text;
+    document.getElementById('output').style.display = 'block';
+  } catch(e) {
+    document.getElementById('result').textContent = 'Error: Could not connect to AI. Please try again.';
+    document.getElementById('output').style.display = 'block';
+  }
+  document.getElementById('loading').style.display = 'none';
+}
+
+function copyContent() {
+  const text = document.getElementById('result').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    document.getElementById('copyMsg').style.display = 'block';
+    setTimeout(() => document.getElementById('copyMsg').style.display = 'none', 2000);
+  });
+}
+</script>
